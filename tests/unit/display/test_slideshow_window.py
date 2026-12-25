@@ -107,3 +107,47 @@ def test_empty_folder_and_errors_are_explained(viewer):
 def test_clicks_on_the_toolbar_do_not_reach_the_picture(viewer):
     viewer.status.event_generate("<ButtonPress-1>", x=5, y=5)
     assert viewer._drag_from == (0, 0)
+
+def test_problems_bring_hidden_controls_back(viewer):
+    for event in (Event("error", "/Photos", "Could not connect"), Event("empty", "/Photos")):
+        viewer.auto_hide.hide_now()
+        assert not viewer.controls.winfo_manager()
+        viewer.worker.events.put(event)
+        run(viewer, 0.1)
+        assert viewer.controls.winfo_ismapped()
+
+
+def test_new_pictures_leave_hidden_controls_hidden(viewer):
+    viewer.auto_hide.hide_now()
+    deliver(viewer)
+    assert not viewer.controls.winfo_ismapped()
+
+
+def test_controls_stay_while_the_folder_list_is_open(viewer):
+    assert not viewer.controls_busy()
+    viewer.window.tk.call("ttk::combobox::Post", viewer.folder_list)
+    viewer.window.update()
+    assert viewer.controls_busy()
+    viewer.window.tk.call("ttk::combobox::Unpost", viewer.folder_list)
+
+
+def test_hiding_takes_the_keyboard_away_from_the_folder_list(viewer):
+    """Otherwise the arrow keys would change the folder unseen."""
+    viewer.window.focus_force()
+    viewer.folder_list.focus_set()
+    viewer.window.update()
+    viewer.auto_hide.hide_now()
+    viewer.window.update()
+    assert viewer.window.focus_get() == viewer.canvas
+
+
+def test_controls_fit_a_small_window(viewer):
+    viewer.window.geometry("320x240")
+    viewer.window.update()
+    edges = []
+    for widget in (viewer.folder_list, viewer.previous_button, viewer.pause_button,
+                   viewer.next_button, viewer.fullscreen_button):
+        left = widget.winfo_rootx() - viewer.window.winfo_rootx()
+        edges += [left, left + widget.winfo_width()]
+    assert edges == sorted(edges)
+    assert edges[0] >= 0 and edges[-1] <= 320

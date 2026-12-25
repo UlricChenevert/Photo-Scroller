@@ -4,7 +4,7 @@ import tkinter as tk
 import pytest
 from PIL import Image
 
-from scripts.display.picture_window import PictureWindow
+from scripts.display.picture_window import HIDE_MILLISECONDS, PictureWindow
 
 
 @pytest.fixture
@@ -85,3 +85,60 @@ def test_escape_closes(viewer):
     viewer.window.event_generate("<Escape>")
     with pytest.raises(tk.TclError):
         viewer.window.winfo_width()
+
+def test_fullscreen_button_and_key(viewer):
+    assert not viewer.fullscreen
+    viewer.fullscreen_button.invoke()
+    viewer.window.update()
+    assert viewer.fullscreen
+    screen = (viewer.window.winfo_screenwidth(), viewer.window.winfo_screenheight())
+    assert (viewer.canvas.winfo_width(), viewer.canvas.winfo_height()) == screen
+    assert "Exit" in viewer.fullscreen_button.tooltip.text
+    viewer.window.focus_force()
+    viewer.window.event_generate("<F11>")
+    viewer.window.update()
+    assert not viewer.fullscreen
+    assert "Exit" not in viewer.fullscreen_button.tooltip.text
+
+
+def test_escape_leaves_fullscreen_before_closing(viewer):
+    viewer.toggle_fullscreen()
+    viewer.window.update()
+    viewer.window.focus_force()
+    viewer.window.event_generate("<Escape>")
+    viewer.window.update()
+    assert not viewer.fullscreen
+    assert viewer.window.winfo_exists()
+
+
+def test_controls_hide_after_ten_seconds():
+    assert HIDE_MILLISECONDS == 10_000
+
+
+def test_hiding_the_controls_leaves_the_picture_alone(viewer):
+    assert viewer.controls.winfo_ismapped()
+    size = viewer.canvas.winfo_width(), viewer.canvas.winfo_height()
+    viewer.auto_hide.hide_now()
+    viewer.window.update()
+    assert not viewer.controls.winfo_ismapped()
+    assert (viewer.canvas.winfo_width(), viewer.canvas.winfo_height()) == size
+    viewer.window.event_generate("<Motion>", x=31, y=17)
+    viewer.window.update()
+    assert viewer.controls.winfo_ismapped()
+
+
+def test_the_pointer_hides_too_but_only_in_fullscreen(viewer):
+    viewer.auto_hide.hide_now()
+    assert str(viewer.canvas.cget("cursor")) == ""
+    viewer.toggle_fullscreen()
+    assert viewer.controls.winfo_manager() == "place"
+    viewer.auto_hide.hide_now()
+    assert str(viewer.canvas.cget("cursor")) == "none"
+    viewer.auto_hide.wake()
+    assert str(viewer.canvas.cget("cursor")) == ""
+
+
+def test_clicks_on_the_controls_do_not_reach_the_picture(viewer):
+    for widget in (viewer.controls, viewer.fullscreen_button, viewer.controls.status):
+        widget.event_generate("<ButtonPress-1>", x=5, y=5)
+        assert viewer._drag_from == (0, 0)

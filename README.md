@@ -39,13 +39,15 @@ is used instead of the file.
 ## Picture window
 
 The slideshow starts in the base folder and includes everything below it. Pick a folder such as
-`/Photos/2026` in the list at the bottom to see only that folder and its subfolders. The list
+`/Photos/2026` in the controls at the bottom to see only that folder and its subfolders. The list
 fills in while the program searches the server. Every picture is shown once before any repeats.
 Set the speed with `seconds_per_picture` in `config.toml`.
 
 To show a single picture from the base folder instead, choose that in setup.
 
-The picture always fits the window, so resize or maximize it as you like.
+The picture always fits the window, so resize or maximize it as you like, or
+use the full screen button. The controls hide after 10 seconds without mouse or keyboard activity.
+Move the mouse to bring them back.
 
 | Input | Action |
 | --- | --- |
@@ -54,7 +56,8 @@ The picture always fits the window, so resize or maximize it as you like.
 | `0` or double-click | Fit the window again |
 | Right, Left | Next or previous picture (slideshow) |
 | Space | Pause or resume (slideshow); it also waits while you are zoomed in |
-| Esc | Close |
+| F11 | Full screen on or off |
+| Esc | Leave full screen, or close the window |
 
 ## Development
 
@@ -88,7 +91,7 @@ pull request, and tries the Linux packages in clean Debian, Ubuntu, Fedora and o
 The files are attached to each run.
 
 To publish a release, set the version in `scripts/version.py`, commit, and push a matching tag
-such as `v0.3.0`.
+such as `v0.4.0`.
 
 ## Limits
 

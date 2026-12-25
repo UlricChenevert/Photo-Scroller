@@ -2,15 +2,20 @@ import tkinter as tk
 
 from PIL import ImageTk
 
+from scripts.display.auto_hide import AutoHide
+from scripts.display.control_bar import ControlBar
+from scripts.display.control_theme import apply_control_theme
+from scripts.display.icon_button import IconButton
 from scripts.display.initial_window_size import initial_window_size
 from scripts.display.render_view import render_view
 from scripts.display.view_state import ViewState
 
 ZOOM_STEP = 1.25
+HIDE_MILLISECONDS = 10_000
 
 
 class PictureWindow:
-    """Resizable window showing one picture, with zoom and drag."""
+    """Resizable window showing one picture, with zoom, drag and controls that hide when idle."""
 
     def __init__(self, image, title, max_width, max_height):
         self.image = image
@@ -26,8 +31,28 @@ class PictureWindow:
         self.photo = None
         self._pending = None
         self._drag_from = (0, 0)
+        self._build_controls(title)
+        self.auto_hide = AutoHide(
+            self.window,
+            HIDE_MILLISECONDS,
+            show=self._show_controls,
+            hide=self._hide_controls,
+            is_busy=self.controls_busy,
+        )
         self._bind_input()
         self._schedule_redraw()
+
+    def _build_controls(self, title):
+        apply_control_theme(self.window)
+        self.controls = ControlBar(self.window)
+        self.controls.status.configure(text=title)
+        self.fullscreen_button = IconButton(
+            self.controls.right, "fullscreen", "Full screen (F11)", self.toggle_fullscreen
+        )
+        self.fullscreen_button.pack()
+        self._button_shows_exit = False
+        self.controls.keep_clicks()
+        self.controls.show()
 
     def _bind_input(self):
         bind = self.window.bind
@@ -43,7 +68,9 @@ class PictureWindow:
         bind("<B1-Motion>", self._on_drag)
         for reset in ("<Key-0>", "<Double-Button-1>"):
             bind(reset, self._on_reset)
-        bind("<Escape>", lambda _event: self.window.destroy())
+        bind("<Escape>", self._on_escape)
+        # For all widgets, because the controls ignore the window's own bindings.
+        self.window.bind_all("<F11>", lambda _event: self.toggle_fullscreen())
 
     def show(self, image, title):
         """Replace the picture, keeping the window as it is."""
@@ -52,8 +79,48 @@ class PictureWindow:
         self.view = ViewState(image.size, self.view.window_size)
         self._schedule_redraw()
 
+    @property
+    def fullscreen(self):
+        return bool(self.window.attributes("-fullscreen"))
+
+    def toggle_fullscreen(self):
+        self.window.attributes("-fullscreen", not self.fullscreen)
+        self._update_fullscreen_button()
+        self.auto_hide.wake()
+
+    def _update_fullscreen_button(self):
+        if self.fullscreen == self._button_shows_exit:
+            return
+        self._button_shows_exit = self.fullscreen
+        if self._button_shows_exit:
+            self.fullscreen_button.set("exit_fullscreen", "Exit full screen (F11)")
+        else:
+            self.fullscreen_button.set("fullscreen", "Full screen (F11)")
+
+    def controls_busy(self):
+        """Whether the controls are in use and must stay visible."""
+        return False
+
+    def _show_controls(self):
+        self.controls.show()
+        self.canvas.configure(cursor="")
+
+    def _hide_controls(self):
+        self.controls.hide()
+        # Otherwise the arrow keys could still change a control that nobody sees.
+        self.canvas.focus_set()
+        if self.fullscreen:
+            self.canvas.configure(cursor="none")
+
+    def _on_escape(self, _event):
+        if self.fullscreen:
+            self.toggle_fullscreen()
+        else:
+            self.window.destroy()
+
     def _on_resize(self, event):
         self.view.resize(event.width, event.height)
+        self._update_fullscreen_button()  # Linux switches a moment later, or by its own shortcut
         self._schedule_redraw()
 
     def _on_wheel(self, event):
