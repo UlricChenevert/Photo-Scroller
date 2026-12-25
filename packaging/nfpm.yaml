@@ -1,0 +1,39 @@
+# Describes the .deb and .rpm packages. Built by Tools/package_linux.sh, which sets
+# PACKAGE_ARCH and PACKAGE_VERSION.
+name: photo-scroller
+arch: ${PACKAGE_ARCH}
+version: ${PACKAGE_VERSION}
+section: graphics
+priority: optional
+maintainer: Chenevert Software Services
+description: Pulls a picture from a Nextcloud folder and shows it in a window.
+
+contents:
+  - src: dist/photo-scroller
+    dst: /usr/bin/photo-scroller
+    file_info:
+      mode: 0755
+  - src: packaging/photo-scroller.desktop
+    dst: /usr/share/applications/photo-scroller.desktop
+    file_info:
+      mode: 0644
+  - src: README.md
+    dst: /usr/share/doc/photo-scroller/README.md
+    file_info:
+      mode: 0644
+
+# Everything else is inside the program; these must come from the system.
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.35)
+      - libx11-6
+      - libxcb1
+      - fontconfig
+  rpm:
+    # Library names instead of package names, because Fedora and openSUSE name packages differently.
+    depends:
+      - libc.so.6(GLIBC_2.35)(64bit)
+      - libX11.so.6()(64bit)
+      - libxcb.so.1()(64bit)
+      - fontconfig

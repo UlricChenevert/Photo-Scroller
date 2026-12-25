@@ -1,0 +1,25 @@
+# Photo Scroller settings, written by its setup (start it with --setup to change them).
+# The app password is not kept here.
+
+[nextcloud]
+server_url = "https://YOUR-SERVER"   # add the subpath if there is one, e.g. https://example.com/nextcloud
+username = "YOUR-USERNAME"           # what you type to log in
+user_id = ""                         # only if signing in by email fails to find the folder: the last
+                                     # part of the WebDAV address under Files > Files settings
+folder = "/Photos"                   # base folder; the window lets you pick a subfolder
+timeout_seconds = 30
+
+[picture]
+mode = "random"                      # random = slideshow with subfolders; first (alphabetical),
+                                     # newest or name = one picture from the base folder
+name = ""                            # exact filename, used when mode = "name"
+extensions = [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".heif"]
+
+[download]
+directory = "downloads"              # relative to this file; or a path like C:/this or ~/Pictures
+
+[display]
+enabled = true
+max_width = 1200                     # largest size the window opens at; it can be resized freely
+max_height = 800
+seconds_per_picture = 8              # slideshow speed

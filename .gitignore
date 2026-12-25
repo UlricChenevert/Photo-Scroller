@@ -1,0 +1,13 @@
+# Personal settings and password: only the .example.toml templates are shared.
+secrets.toml
+config.toml
+
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+build/
+dist/
+downloads/
+*.spec
+.claude/settings.local.json

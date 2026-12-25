@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Photo Scroller
+Comment=Show a picture from Nextcloud
+Exec=photo-scroller
+Icon=image-x-generic
+Terminal=false
+Categories=Graphics;Viewer;
+Actions=settings;
+
+[Desktop Action settings]
+Name=Settings
+Exec=photo-scroller --setup
