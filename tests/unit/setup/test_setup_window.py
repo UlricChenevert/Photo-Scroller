@@ -1,12 +1,12 @@
 """Drives the real setup window; skipped where there is no desktop."""
 import time
-import tkinter as tk
 
 import pytest
 
 from scripts.errors import AuthenticationError, NextcloudError
 from scripts.setup.setup_answers import SetupAnswers
 from scripts.setup.setup_window import SetupWindow
+from tests.open_window import open_window as open_real_window
 
 SERVER = "https://cloud.example.com"
 SAVED = SetupAnswers(SERVER, "sam", "old-password", "/Photos", "newest", "", "downloads")
@@ -17,10 +17,7 @@ def open_window():
     windows = []
 
     def build(start=SAVED, sign_in=None, check=lambda answers: None):
-        try:
-            setup = SetupWindow(start, sign_in, check)
-        except tk.TclError as error:
-            pytest.skip(f"no desktop: {error}")
+        setup = open_real_window(lambda: SetupWindow(start, sign_in, check))
         windows.append(setup)
         setup.window.update()
         return setup

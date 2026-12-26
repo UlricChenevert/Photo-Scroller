@@ -91,7 +91,7 @@ pull request, and tries the Linux packages in clean Debian, Ubuntu, Fedora and o
 The files are attached to each run.
 
 To publish a release, set the version in `scripts/version.py`, commit, and push a matching tag
-such as `v0.4.0`.
+such as `v0.4.1`.
 
 ## Limits
 

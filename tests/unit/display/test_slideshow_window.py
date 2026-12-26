@@ -1,7 +1,6 @@
 """Drives a real window with a stand-in worker; skipped where there is no desktop."""
 import queue
 import time
-import tkinter as tk
 from unittest.mock import MagicMock
 
 import pytest
@@ -10,15 +9,14 @@ from PIL import Image
 from scripts.display.slideshow_window import SlideshowWindow
 from scripts.pictures.picture_pool import PicturePool
 from scripts.slideshow.slideshow_worker import Event
+from tests.open_window import OFF_SCREEN, open_window
 
 
 @pytest.fixture
 def viewer():
     worker = MagicMock(events=queue.Queue(), pool=PicturePool("/Photos"))
-    try:
-        viewer = SlideshowWindow(worker, 700, 400, seconds_per_picture=0.1)
-    except tk.TclError as error:
-        pytest.skip(f"no desktop: {error}")
+    viewer = open_window(lambda: SlideshowWindow(worker, 700, 400, seconds_per_picture=0.1))
+    viewer.window.geometry(OFF_SCREEN)
     viewer.window.update()
     yield viewer
     viewer.window.destroy()

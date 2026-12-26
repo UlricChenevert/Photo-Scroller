@@ -5,15 +5,13 @@ import tkinter as tk
 import pytest
 
 from scripts.display.tooltip import Tooltip
+from tests.open_window import OFF_SCREEN, open_window
 
 
 @pytest.fixture
 def button():
-    try:
-        window = tk.Tk()
-    except tk.TclError as error:
-        pytest.skip(f"no desktop: {error}")
-    window.geometry("300x200")
+    window = open_window(tk.Tk)
+    window.geometry("300x200" + OFF_SCREEN)
     button = tk.Button(window, text="x")
     button.place(relx=1, rely=1, anchor="se")  # in the corner, where a tip could be cut off
     window.update()

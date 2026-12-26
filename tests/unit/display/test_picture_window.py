@@ -5,14 +5,14 @@ import pytest
 from PIL import Image
 
 from scripts.display.picture_window import HIDE_MILLISECONDS, PictureWindow
+from tests.open_window import OFF_SCREEN, open_window
 
 
 @pytest.fixture
 def viewer():
-    try:
-        viewer = PictureWindow(Image.new("RGB", (4000, 2000), "red"), "cat.png", 600, 400)
-    except tk.TclError as error:
-        pytest.skip(f"no desktop: {error}")
+    image = Image.new("RGB", (4000, 2000), "red")
+    viewer = open_window(lambda: PictureWindow(image, "cat.png", 600, 400))
+    viewer.window.geometry(OFF_SCREEN)
     viewer.window.update()
     yield viewer
     try:
@@ -87,6 +87,8 @@ def test_escape_closes(viewer):
         viewer.window.winfo_width()
 
 def test_fullscreen_button_and_key(viewer):
+    viewer.window.geometry("+50+50")  # so that it fills the main screen
+    viewer.window.update()
     assert not viewer.fullscreen
     viewer.fullscreen_button.invoke()
     viewer.window.update()
