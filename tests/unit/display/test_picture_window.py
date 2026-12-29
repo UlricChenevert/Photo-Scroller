@@ -1,4 +1,6 @@
 """Drives a real window with generated events; skipped where there is no desktop."""
+import sys
+import time
 import tkinter as tk
 
 import pytest
@@ -86,12 +88,24 @@ def test_escape_closes(viewer):
     with pytest.raises(tk.TclError):
         viewer.window.winfo_width()
 
+def wait_for_fullscreen(viewer):
+    """On Linux the window manager does the switching, and a bare test screen has none."""
+    end = time.monotonic() + 2
+    viewer.window.update()
+    while not viewer.fullscreen and time.monotonic() < end:
+        time.sleep(0.02)
+        viewer.window.update()
+    if not viewer.fullscreen and sys.platform != "win32":
+        pytest.skip("no window manager that can do full screen")
+    assert viewer.fullscreen
+
+
 def test_fullscreen_button_and_key(viewer):
     viewer.window.geometry("+50+50")  # so that it fills the main screen
     viewer.window.update()
     assert not viewer.fullscreen
     viewer.fullscreen_button.invoke()
-    viewer.window.update()
+    wait_for_fullscreen(viewer)
     assert viewer.fullscreen
     screen = (viewer.window.winfo_screenwidth(), viewer.window.winfo_screenheight())
     assert (viewer.canvas.winfo_width(), viewer.canvas.winfo_height()) == screen
@@ -105,7 +119,7 @@ def test_fullscreen_button_and_key(viewer):
 
 def test_escape_leaves_fullscreen_before_closing(viewer):
     viewer.toggle_fullscreen()
-    viewer.window.update()
+    wait_for_fullscreen(viewer)
     viewer.window.focus_force()
     viewer.window.event_generate("<Escape>")
     viewer.window.update()
@@ -133,6 +147,7 @@ def test_the_pointer_hides_too_but_only_in_fullscreen(viewer):
     viewer.auto_hide.hide_now()
     assert str(viewer.canvas.cget("cursor")) == ""
     viewer.toggle_fullscreen()
+    wait_for_fullscreen(viewer)
     assert viewer.controls.winfo_manager() == "place"
     viewer.auto_hide.hide_now()
     assert str(viewer.canvas.cget("cursor")) == "none"

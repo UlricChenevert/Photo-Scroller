@@ -1,9 +1,16 @@
 # Photo Scroller
 
+[![Build](https://github.com/UlricChenevert/Photo-Scroller/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/UlricChenevert/Photo-Scroller/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/UlricChenevert/Photo-Scroller?label=release)](https://github.com/UlricChenevert/Photo-Scroller/releases/latest)
+![Windows | Debian | Ubuntu | Fedora | openSUSE](https://img.shields.io/badge/runs%20on-Windows%20%7C%20Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20openSUSE-2f6fed)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-2f6fed)
+
 Scrolls through the pictures in your Nextcloud folders and their subfolders in random order.
 Runs on Windows and Linux. Opens JPG, PNG, GIF, BMP, WebP and HEIC (iPhone) pictures.
 
 ## Install
+
+Download the file for your system from the [latest release](https://github.com/UlricChenevert/Photo-Scroller/releases/latest).
 
 | System | File | How |
 | --- | --- | --- |

@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb
+      - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb tk
       - run: xvfb-run -a Tools/run_tests.sh
 
   # These jobs run the tests too, as part of the build scripts.

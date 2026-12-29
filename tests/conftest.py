@@ -1,4 +1,5 @@
 import io
+import os
 from datetime import datetime, timezone
 
 import pytest
@@ -89,3 +90,18 @@ def fake_server(start_fake_server):
 def server_config(fake_server, make_config):
     """Like make_config, but pointing at the fake server."""
     return lambda **changes: make_config(**{"server_url": fake_server.url, **changes})
+
+
+def pytest_terminal_summary(terminalreporter):
+    """On GitHub, show the failed tests on the page of the run instead of only in its log."""
+    failures = terminalreporter.getreports("failed") + terminalreporter.getreports("error")
+    if not failures or os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    lines = []
+    for report in failures[:30]:
+        crash = getattr(report.longrepr, "reprcrash", None)
+        reason = crash.message if crash else str(report.longrepr)[-600:]
+        lines.append(f"{report.nodeid}: {reason[:600]}")
+    text = f"{len(failures)} failed\n" + "\n".join(lines)
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    terminalreporter.write_line(f"::error title=Failed tests::{text}")
