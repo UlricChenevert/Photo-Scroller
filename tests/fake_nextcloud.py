@@ -34,6 +34,9 @@ class FakeNextcloud:
         self.stall_downloads = False
         self.redirect_to = None
         self.delay_seconds = 0
+        self.has_trash = True
+        self.trash = []  # paths of deleted files
+        self.refuse_deletes = None  # an HTTP status such as 403
         self._released = threading.Event()
         self.dav_root = f"{subpath}/remote.php/dav/files/{quote(self.user_id)}/"
         token = base64.b64encode(f"{username}:{password}".encode()).decode()
@@ -75,6 +78,9 @@ class FakeNextcloud:
                     self.reply(401)
                 elif self.path.startswith(f"{fake.subpath}/ocs/v2.php/cloud/user?"):
                     self.reply_json({"ocs": {"data": {"id": fake.user_id}}})
+                elif self.path.startswith(f"{fake.subpath}/ocs/v2.php/cloud/capabilities?"):
+                    files = {"undelete": True} if fake.has_trash else {}
+                    self.reply_json({"ocs": {"data": {"capabilities": {"files": files}}}})
                 elif not self.path.startswith(fake.dav_root):
                     self.reply(404)
                 else:
@@ -127,6 +133,20 @@ class FakeNextcloud:
                 entries += [fake._entry(n, None) for n in sorted(subfolders)]
                 body = f'<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">{"".join(entries)}</d:multistatus>'
                 self.reply(207, body.encode())
+
+            def do_DELETE(self):
+                path = self.accept()
+                if path is None:
+                    return
+                if fake.refuse_deletes:
+                    self.reply(fake.refuse_deletes)
+                    return
+                # Like Nextcloud, this also deletes a whole folder.
+                gone = [n for n in fake.files if n == path or n.startswith(path.rstrip("/") + "/")]
+                for name in gone:
+                    del fake.files[name]
+                fake.trash += gone
+                self.reply(204 if gone else 404)
 
             def do_GET(self):
                 if self.path == f"{fake.subpath}/index.php/login/v2/flow/page":

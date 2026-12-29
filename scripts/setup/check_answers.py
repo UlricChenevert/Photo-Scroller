@@ -28,6 +28,7 @@ def check_answers(answers, config, app_dir):
         user_id=answers.username,
         app_password=answers.app_password,
         folder=answers.folder,
+        more_folders=(),
         picture_mode=answers.picture_mode,
         picture_name=answers.picture_name,
         download_dir=app_dir / Path(answers.download_directory).expanduser(),

@@ -16,8 +16,8 @@ def validate_config(config):
         "No app password found. Run Photo Scroller with --setup, or set NEXTCLOUD_APP_PASSWORD",
     )
     _require(
-        isinstance(config.folder, str) and ".." not in config.folder.split("/"),
-        "folder must be a Nextcloud folder such as /Photos",
+        all(isinstance(f, str) and ".." not in f.split("/") for f in config.folders),
+        'folder must be a Nextcloud folder such as "/Photos", or a list of them',
     )
     _require(_is_positive(config.timeout_seconds, (int, float)), "timeout_seconds must be above 0")
     _require(config.picture_mode in MODES, f"mode must be one of: {', '.join(MODES)}")

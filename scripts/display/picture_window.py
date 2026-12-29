@@ -49,7 +49,7 @@ class PictureWindow:
         self.fullscreen_button = IconButton(
             self.controls.right, "fullscreen", "Full screen (F11)", self.toggle_fullscreen
         )
-        self.fullscreen_button.pack()
+        self.fullscreen_button.pack(side="right")
         self._button_shows_exit = False
         self.controls.keep_clicks()
         self.controls.show()
@@ -84,6 +84,8 @@ class PictureWindow:
         return bool(self.window.attributes("-fullscreen"))
 
     def toggle_fullscreen(self):
+        if self.controls_busy():
+            return  # it would come in front of an open dialog
         self.window.attributes("-fullscreen", not self.fullscreen)
         self._update_fullscreen_button()
         self.auto_hide.wake()

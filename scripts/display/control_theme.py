@@ -8,6 +8,8 @@ TEXT = "#e8ebf0"
 MUTED = "#9ba4b3"
 ACCENT = "#2f6fed"
 ACCENT_HOVER = "#4a84f5"
+DANGER = "#c93c3c"
+DANGER_HOVER = "#de5050"
 
 
 def apply_control_theme(window):
@@ -18,28 +20,20 @@ def apply_control_theme(window):
     style.configure("Status.TLabel", background=SURFACE, foreground=MUTED)
     _button(style, "Controls.TButton", SURFACE, HOVER)
     _button(style, "Primary.TButton", ACCENT, ACCENT_HOVER)
+    _button(style, "Danger.TButton", DANGER, DANGER_HOVER)
+    style.configure("Title.TLabel", background=SURFACE, foreground=TEXT, font="TkHeadingFont")
     style.configure(
-        "Controls.TCombobox",
-        fieldbackground=RAISED,
+        "Folders.Treeview",
         background=RAISED,
+        fieldbackground=RAISED,
         foreground=TEXT,
-        arrowcolor=MUTED,
         bordercolor=BORDER,
         lightcolor=RAISED,
         darkcolor=RAISED,
-        insertcolor=TEXT,
-        padding=(8, 5),
-        arrowsize=14,
+        rowheight=round(window.winfo_fpixels("21p")),
     )
     style.map(
-        "Controls.TCombobox",
-        fieldbackground=[("active", HOVER), ("readonly", RAISED)],
-        background=[("active", HOVER)],
-        bordercolor=[("focus", ACCENT)],
-        arrowcolor=[("active", TEXT)],
-        # The chosen folder is always "selected" text, which should not look highlighted.
-        selectbackground=[("active", HOVER), ("readonly", RAISED)],
-        selectforeground=[("readonly", TEXT)],
+        "Folders.Treeview", background=[("selected", HOVER)], foreground=[("selected", TEXT)]
     )
     style.configure(
         "Vertical.TScrollbar",
@@ -51,22 +45,13 @@ def apply_control_theme(window):
         arrowcolor=MUTED,
     )
     style.map("Vertical.TScrollbar", background=[("disabled", RAISED), ("active", BORDER)])
-    # The open folder list is a classic widget, which only follows these options.
-    for option, value in (
-        ("background", RAISED),
-        ("foreground", TEXT),
-        ("selectBackground", ACCENT),
-        ("selectForeground", "white"),
-        ("borderWidth", 0),
-        ("highlightThickness", 0),
-    ):
-        window.option_add(f"*TCombobox*Listbox.{option}", value)
 
 
 def _button(style, name, color, hover):
     style.configure(
         name,
         background=color,
+        foreground=TEXT,
         bordercolor=color,
         lightcolor=color,
         darkcolor=color,
@@ -75,6 +60,9 @@ def _button(style, name, color, hover):
         padding=7,
     )
     states = [("pressed", color), ("active", hover)]
+    parts = ("background", "bordercolor", "lightcolor", "darkcolor")
     style.map(
-        name, **{part: states for part in ("background", "bordercolor", "lightcolor", "darkcolor")}
+        name,
+        foreground=[("disabled", MUTED)],
+        **{part: [("disabled", RAISED), *states] for part in parts},
     )

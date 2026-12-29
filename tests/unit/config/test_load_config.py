@@ -124,3 +124,15 @@ def test_section_of_wrong_type(tmp_path):
     write(tmp_path, 'nextcloud = "oops"')
     with pytest.raises(ConfigError, match=r"\[nextcloud\]"):
         load_config(tmp_path, env={})
+
+
+def test_several_folders(tmp_path):
+    write(tmp_path, MINIMAL.replace('"/Photos"', '["/Photos", "/Shared"]'))
+    config = load_config(tmp_path, env={})
+    assert config.folder == "/Photos"
+    assert config.folders == ("/Photos", "/Shared")
+
+
+def test_empty_folder_list_is_rejected_later(tmp_path):
+    write(tmp_path, MINIMAL.replace('"/Photos"', "[]"))
+    assert load_config(tmp_path, env={}).folder is None

@@ -2,9 +2,11 @@
 import argparse
 import os
 import sys
+from functools import partial
 
 from scripts.config.app_dir import get_app_dir
 from scripts.config.load_config import load_config
+from scripts.config.save_config import save_config
 from scripts.config.template_dir import get_template_dir
 from scripts.config.validate_config import validate_config
 from scripts.display.load_image import load_image
@@ -39,6 +41,12 @@ def pull_picture(config):
         return download_file(session, config, picture.name)
 
 
+def save_folders(app_dir, folders):
+    """Remember the folders chosen in the slideshow."""
+    folder = folders[0] if len(folders) == 1 else list(folders)
+    save_config(app_dir, get_template_dir(), {"nextcloud": {"folder": folder}})
+
+
 def main(argv=None, app_dir=None, env=os.environ):
     parser = argparse.ArgumentParser(prog="PhotoScroller", description=__doc__)
     parser.add_argument("--no-display", action="store_true", help="download one picture, open no window")
@@ -60,7 +68,7 @@ def main(argv=None, app_dir=None, env=os.environ):
         validate_config(config)
         display = config.display_enabled and not arguments.no_display
         if display and config.picture_mode == "random":
-            show_slideshow(config)
+            show_slideshow(config, partial(save_folders, app_dir))
             return 0
         path = pull_picture(config)
         image = load_image(path)

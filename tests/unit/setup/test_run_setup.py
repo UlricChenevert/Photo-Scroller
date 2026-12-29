@@ -144,3 +144,16 @@ def test_no_text_browser_is_opened_without_a_desktop(monkeypatch):
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     monkeypatch.setattr(open_browser_module.webbrowser, "open", lambda url: pytest.fail("opened"))
     open_browser("https://x")
+
+
+def test_setup_keeps_several_folders_unless_the_folder_changes(tmp_path, replies, fake_server):
+    assert run(tmp_path)
+    path = tmp_path / "config.toml"
+    several = path.read_text(encoding="utf-8").replace('folder = "/Photos"', 'folder = ["/Photos", "/Shared"]')
+    path.write_text(several, encoding="utf-8")
+    replies("", "", "", "", "")
+    assert run(tmp_path)
+    assert load_config(tmp_path, {}).folders == ("/Photos", "/Shared")
+    replies("", "", "/", "", "")
+    assert run(tmp_path)
+    assert load_config(tmp_path, {}).folders == ("/",)

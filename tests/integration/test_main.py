@@ -4,6 +4,7 @@ import io
 import pytest
 
 import main as app
+from scripts.config.load_config import load_config
 from scripts.version import VERSION
 
 
@@ -113,10 +114,15 @@ def test_version(capsys):
 
 def test_random_mode_starts_the_slideshow(project, shown, monkeypatch):
     started = []
-    monkeypatch.setattr(app, "show_slideshow", started.append)
+    monkeypatch.setattr(app, "show_slideshow", lambda config, save: started.append((config, save)))
     folder = project(mode="random")
     assert run(folder) == 0
-    assert [config.folder for config in started] == ["/Photos"]
+    [(config, save_folders)] = started
+    assert config.folders == ("/Photos",)
+    save_folders(("/Photos", "/Shared"))
+    assert load_config(folder, {}).folders == ("/Photos", "/Shared")
+    save_folders(("/Photos",))
+    assert load_config(folder, {}).folders == ("/Photos",)
     assert run(folder, "--no-display") == 0
     assert len(started) == 1
     assert len(list((folder / "downloads").iterdir())) == 1

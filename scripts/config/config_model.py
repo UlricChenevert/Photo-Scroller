@@ -18,3 +18,8 @@ class Config:
     max_width: int
     max_height: int
     seconds_per_picture: float = 8
+    more_folders: tuple[str, ...] = ()  # played by the slideshow as well as `folder`
+
+    @property
+    def folders(self):
+        return (self.folder, *self.more_folders)

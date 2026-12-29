@@ -1,6 +1,6 @@
 # Photo Scroller
 
-Scrolls through the pictures in a Nextcloud folder and its subfolders in random order.
+Scrolls through the pictures in your Nextcloud folders and their subfolders in random order.
 Runs on Windows and Linux. Opens JPG, PNG, GIF, BMP, WebP and HEIC (iPhone) pictures.
 
 ## Install
@@ -38,12 +38,20 @@ is used instead of the file.
 
 ## Picture window
 
-The slideshow starts in the base folder and includes everything below it. Pick a folder such as
-`/Photos/2026` in the controls at the bottom to see only that folder and its subfolders. The list
-fills in while the program searches the server. Every picture is shown once before any repeats.
-Set the speed with `seconds_per_picture` in `config.toml`.
+The slideshow plays everything in the chosen folders and below them. To change them, click the
+folder button at the bottom left and check as many folders as you like, also ones that others share
+with you. The choice is remembered. Every picture is shown once before any repeats. Set the speed
+with `seconds_per_picture` in `config.toml`.
 
-To show a single picture from the base folder instead, choose that in setup.
+**Trash:** the trash button moves the picture on screen to the trash of your Nextcloud, after asking.
+A picture in a shared folder disappears for everyone who shares it. Restore pictures from the trash
+on the Nextcloud website; the server empties it after a while. If the server has no trash, nothing
+is deleted.
+
+**Desktop mode (Windows):** the screen button plays the slideshow as your desktop background while
+the window waits in the taskbar. Open it from there to stop; your own background then comes back.
+
+To show a single picture from the first folder instead, choose that in setup.
 
 The picture always fits the window, so resize or maximize it as you like, or
 use the full screen button. The controls hide after 10 seconds without mouse or keyboard activity.
@@ -56,6 +64,7 @@ Move the mouse to bring them back.
 | `0` or double-click | Fit the window again |
 | Right, Left | Next or previous picture (slideshow) |
 | Space | Pause or resume (slideshow); it also waits while you are zoomed in |
+| Delete | Move the picture to the trash, after asking (slideshow) |
 | F11 | Full screen on or off |
 | Esc | Leave full screen, or close the window |
 
@@ -73,7 +82,7 @@ Move the mouse to bring them back.
 
 - `scripts/setup`: ask for the settings in a window or the terminal
 - `scripts/config`: read, check and save the settings
-- `scripts/nextcloud`: sign in, and list and download files over WebDAV
+- `scripts/nextcloud`: sign in, and list, download and delete files over WebDAV
 - `scripts/pictures`: filter and pick pictures
 - `scripts/slideshow`: find and load slideshow pictures in the background
 - `scripts/display`: load, zoom and show them
@@ -91,9 +100,9 @@ pull request, and tries the Linux packages in clean Debian, Ubuntu, Fedora and o
 The files are attached to each run.
 
 To publish a release, set the version in `scripts/version.py`, commit, and push a matching tag
-such as `v0.4.1`.
+such as `v0.5.0`.
 
 ## Limits
 
 The slideshow keeps no copies of the pictures. The one-picture modes and `--no-display` search only
-the base folder, not its subfolders, and leave their downloads in the `downloads` folder.
+the first folder, not its subfolders, and leave their downloads in the `downloads` folder.

@@ -30,7 +30,10 @@ def run_setup(app_dir, template_dir, env, use_window, explicit):
         return False
     if answers.app_password != start.app_password:
         save_password(app_dir, answers.app_password)
-    save_config(app_dir, template_dir, _settings(answers, user_ids[-1]))
+    # Setup asks for one folder; keep any others that were chosen in the slideshow.
+    unchanged = answers.folder == start.folder and config.more_folders
+    folder = list(config.folders) if unchanged else answers.folder
+    save_config(app_dir, template_dir, _settings(answers, user_ids[-1], folder))
     if env.get(PASSWORD_VARIABLE, answers.app_password) != answers.app_password:
         print(f"Warning: {PASSWORD_VARIABLE} is set and overrides the new password", file=sys.stderr)
     print(f"Settings saved in {app_dir}", flush=True)
@@ -50,13 +53,13 @@ def _ask(start, sign_in, check, use_window, explicit):
     return ask_in_terminal(start, sign_in, check)
 
 
-def _settings(answers, user_id):
+def _settings(answers, user_id, folder):
     return {
         "nextcloud": {
             "server_url": answers.server_url,
             "username": answers.username,
             "user_id": "" if user_id == answers.username else user_id,
-            "folder": answers.folder,
+            "folder": folder,
         },
         "picture": {"mode": answers.picture_mode, "name": answers.picture_name},
         "download": {"directory": answers.download_directory},

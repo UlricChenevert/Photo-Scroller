@@ -6,12 +6,12 @@ server_url = "https://YOUR-SERVER"   # add the subpath if there is one, e.g. htt
 username = "YOUR-USERNAME"           # what you type to log in
 user_id = ""                         # only if signing in by email fails to find the folder: the last
                                      # part of the WebDAV address under Files > Files settings
-folder = "/Photos"                   # base folder; the window lets you pick a subfolder
+folder = "/Photos"                   # or several for the slideshow: ["/Photos", "/Shared"]
 timeout_seconds = 30
 
 [picture]
 mode = "random"                      # random = slideshow with subfolders; first (alphabetical),
-                                     # newest or name = one picture from the base folder
+                                     # newest or name = one picture from the first folder
 name = ""                            # exact filename, used when mode = "name"
 extensions = [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".heif"]
 

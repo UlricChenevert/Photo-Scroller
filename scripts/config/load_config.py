@@ -18,12 +18,15 @@ def load_config(app_dir, env, filename="config.toml"):
 
     server_url = nextcloud.get("server_url", "")
     username = nextcloud.get("username", "")
+    folder = nextcloud.get("folder", "/")
+    folders = folder if isinstance(folder, list) else [folder]
     return Config(
         server_url=server_url.strip().rstrip("/") if isinstance(server_url, str) else server_url,
         username=username,
         user_id=nextcloud.get("user_id") or username,
         app_password=_read_password(app_dir, env),
-        folder=nextcloud.get("folder", "/"),
+        folder=folders[0] if folders else None,
+        more_folders=tuple(folders[1:]),
         timeout_seconds=nextcloud.get("timeout_seconds", 30),
         picture_mode=picture.get("mode", "random"),
         picture_name=picture.get("name", ""),

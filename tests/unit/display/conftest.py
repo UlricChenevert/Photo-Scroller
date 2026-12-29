@@ -2,6 +2,8 @@ import gc
 
 import pytest
 
+from scripts.display import desktop_background
+
 
 @pytest.fixture(autouse=True)
 def free_closed_windows():
@@ -12,3 +14,12 @@ def free_closed_windows():
     """
     yield
     gc.collect()
+
+
+@pytest.fixture(autouse=True)
+def wallpaper(monkeypatch):
+    """Stand-in for the desktop background, so that tests never change the real one."""
+    shown = ["C:\\original.jpg"]
+    monkeypatch.setattr(desktop_background, "_get_wallpaper", lambda: shown[-1])
+    monkeypatch.setattr(desktop_background, "_set_wallpaper", shown.append)
+    return shown
